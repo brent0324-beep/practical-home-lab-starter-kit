@@ -25,7 +25,10 @@ class TestLabctlRenderer(unittest.TestCase):
         expected_path = REPO_ROOT / "tests/fixtures/two-node-point-to-point.expected.clab.yml"
 
         actual = render_lab_topology(spec_path, profile_path)
-        expected = yaml.safe_load(expected_path.read_text(encoding="utf-8"))
+        # The renderer writes absolute paths, so the fixture names the checkout by a placeholder.
+        expected = yaml.safe_load(
+            expected_path.read_text(encoding="utf-8").replace("__REPO_ROOT__", str(REPO_ROOT))
+        )
 
         self.assertEqual(actual, expected)
         self.assertIn("io.labctl.managed", actual["topology"]["defaults"]["labels"])
